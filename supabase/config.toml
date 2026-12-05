@@ -1,0 +1,47 @@
+# Konfigurace pro lokální vývoj se Supabase CLI (supabase start).
+# Pro produkční projekt se tato nastavení zadávají v administraci Supabase.
+project_id = "na-lovu"
+
+[api]
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "2MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173/"
+additional_redirect_urls = ["http://localhost:5173/", "http://localhost:4173/"]
+jwt_expiry = 3600
+enable_signup = true
+enable_anonymous_sign_ins = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+
+[auth.rate_limit]
+anonymous_users = 60
+sign_in_sign_ups = 30
+
+[functions.delete-account]
+verify_jwt = true
+
+[functions.scheduled-maintenance]
+verify_jwt = false
