@@ -15,6 +15,9 @@ export interface Settings {
   question_limit_s: number | null;
   feedback_ms: number;
   target_correct: number | null;
+  reward_correct?: number | null;
+  reward_success_text?: string;
+  reward_failure_text?: string;
 }
 
 export interface ThemeColors {
@@ -185,6 +188,7 @@ export interface AttemptState {
 
 export interface CompetitionInfo {
   competition_id: string;
+  next_player_token?: string | null;
   name: string;
   class_label: string;
   status: CompetitionStatus;
