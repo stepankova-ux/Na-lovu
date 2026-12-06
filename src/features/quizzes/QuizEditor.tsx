@@ -245,6 +245,14 @@ export function QuizEditor() {
           <NumberField label="Limit skutečné délky hry" nullable value={q.settings.real_limit_s} min={1} onChange={(v) => setS({ real_limit_s: v })} hint="Ukončí hru bez ohledu na bonusy" />
           <NumberField label="Limit na jednu otázku" nullable value={q.settings.question_limit_s} min={1} onChange={(v) => setS({ question_limit_s: v })} hint="Vypršení = chyba a penalizace" />
           <NumberField label="Délka zpětné vazby" suffix="ms" value={q.settings.feedback_ms} max={10000} onChange={(v) => setS({ feedback_ms: v ?? 0 })} hint="Čas běží i během zpětné vazby" />
+          {q.mode === 'time_challenge' && <div className="field">
+            <label><input type="checkbox" checked={q.settings.reward_correct != null} onChange={e => setS({ reward_correct: e.target.checked ? 8 : null })} /> Odměna za dosažený výsledek</label>
+            {q.settings.reward_correct != null && <>
+              <NumberField label="Minimum správných odpovědí pro odměnu" suffix="" min={1} max={10000} value={q.settings.reward_correct} onChange={v => setS({ reward_correct: v ?? 1 })} />
+              <label>Text při získání odměny<input maxLength={300} value={q.settings.reward_success_text ?? 'Gratulujeme! Získáváš drobnou odměnu.'} onChange={e => setS({ reward_success_text: e.target.value })} /></label>
+              <label>Text při nezískání odměny<input maxLength={300} value={q.settings.reward_failure_text ?? 'Nevadí, zkus to ještě jednou!'} onChange={e => setS({ reward_failure_text: e.target.value })} /></label>
+            </>}
+          </div>}
           <button className="btn btn-small" onClick={() => upd({ settings: defaultSettings(q.mode) })}>Obnovit výchozí hodnoty</button>
         </div>
       )}
