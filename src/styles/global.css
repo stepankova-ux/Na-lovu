@@ -211,7 +211,7 @@ input:disabled, select:disabled { background: #eef1f6; color: var(--c-muted); }
 .prose { line-height: 1.6; }
 .landing { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 20%, #1a2c5c, #0b1530 60%); color: #fff; text-align: center; padding: 20px; }
 .landing h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); color: #f2b705; margin: 0.2em 0 0; letter-spacing: 0.02em; }
-.landing a { color: #b8c4e0; }
+.landing a:not(.game-start) { color: #b8c4e0; }
 .landing-actions { display: flex; flex-direction: column; gap: 12px; margin: 2rem auto; max-width: 340px; }
 
 /* ---------- herní obrazovka ---------- */
