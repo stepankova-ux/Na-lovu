@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { supabase } from '../../services/supabase';
 import { api, errorMessage } from '../../services/api';
 import { useAsync, useInterval } from '../../hooks/useAsync';
 import { Spinner, ErrorBox } from '../../components/ui';
@@ -13,6 +14,7 @@ export function ResultPage() {
   const res = useAsync(() => api.attemptResult(attemptId), [attemptId]);
   const info = useAsync(() => api.competitionInfo(competitionId), [competitionId]);
   const [showReview, setShowReview] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useInterval(() => { if (res.data?.status === 'active') void res.reload(); }, 1500);
 
@@ -23,6 +25,8 @@ export function ResultPage() {
   const theme = resolveTheme(info.data?.theme);
   const canRetry = info.data?.status === 'running' && (r.attempts_remaining === null || r.attempts_remaining > 0);
 
+  const reward = info.data?.rules.settings;
+  const threshold = r.mode === 'time_challenge' ? reward?.reward_correct : null;
   return (
     <div className="game game-intro" style={themeStyle(theme, mediaUrl(theme.background_image))}>
       <div className="game-overlay" />
@@ -38,6 +42,10 @@ export function ResultPage() {
           <div className="result-big"><span>{r.total}</span>celkem</div>
           <div className="result-big"><span>{formatPercent(r.accuracy)}</span>úspěšnost</div>
         </div>
+        {threshold != null && r.status === 'finished' && r.eligible && !r.abandoned && <div className={`reward-result ${r.correct >= threshold ? 'reward-won' : ''}`} role="status">
+          <strong>{r.correct >= threshold ? '🏆 ' + (reward?.reward_success_text ?? 'Gratulujeme! Získáváš drobnou odměnu.') : (reward?.reward_failure_text ?? 'Nevadí, zkus to ještě jednou!')}</strong>
+          <p>Hranice odměny: {threshold} správných odpovědí. Odměna pouze jednou na hráče.</p>
+        </div>}
         <dl className="result-list">
           <dt>Skutečný čas</dt><dd>{formatDuration(r.real_time_ms, 1)}</dd>
           <dt>Bonusy / penalizace</dt><dd>{formatSeconds(r.bonus_ms)} / {formatSeconds(-r.penalty_ms)}</dd>
@@ -58,11 +66,23 @@ export function ResultPage() {
 
         <div className="row gap wrap center-row">
           {canRetry && (
-            <button className="game-start" onClick={async () => {
+            <button className="game-start" disabled={switching} onClick={async () => {
               try { const s = await api.startAttempt(competitionId); nav(`/hra/${competitionId}/pokus/${s.attempt_id}`); }
               catch (e) { setErr(errorMessage(e)); }
             }}>Další pokus</button>
           )}
+          {info.data?.next_player_token && <button className="game-start secondary" disabled={switching} onClick={async () => {
+            if (switching) return;
+            setSwitching(true);
+            try {
+              const { data } = await supabase.auth.getSession();
+              if (!data.session?.user.is_anonymous) throw new Error('Další hráč je dostupný pouze v anonymní relaci.');
+              const { error } = await supabase.auth.signOut({ scope: 'local' });
+              if (error) throw error;
+              try { localStorage.removeItem('na-lovu:nick'); } catch { /* ignorovat */ }
+              nav(`/j/${info.data!.next_player_token}`, { replace: true });
+            } catch (e) { setErr(errorMessage(e)); setSwitching(false); }
+          }}>{switching ? 'Přepínám…' : 'Další hráč'}</button>}
           {r.leaderboard_visible && <Link className="game-start secondary" to={`/hra/${competitionId}/score`}>SCORE</Link>}
           <Link className="game-start secondary" to={`/hra/${competitionId}`}>Zpět na soutěž</Link>
         </div>
