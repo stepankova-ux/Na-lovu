@@ -243,6 +243,8 @@ export function QuizEditor() {
           <NumberField label="Penalizace za chybnou odpověď" value={q.settings.penalty_s} onChange={(v) => setS({ penalty_s: v ?? 0 })} hint="0 vypíná" />
           <NumberField label="Strop zbývajícího času" nullable value={q.settings.cap_s} min={q.settings.initial_time_s} onChange={(v) => setS({ cap_s: v })} hint="Nejméně počáteční čas" />
           <NumberField label="Limit skutečné délky hry" nullable value={q.settings.real_limit_s} min={1} onChange={(v) => setS({ real_limit_s: v })} hint="Ukončí hru bez ohledu na bonusy" />
+          <NumberField label="Maximum otázek v jednom kole" nullable suffix="otázek" min={1} max={10000} value={q.settings.max_questions ?? null} onChange={(v) => setS({ max_questions: v })} hint="Po dosažení tohoto počtu hra skončí i se zbývajícím časem. Platí také při opakování otázek." />
+          <NumberField label="Minimální čas před odpovědí" value={q.settings.min_read_s ?? 0} min={0} max={3600} onChange={(v) => setS({ min_read_s: v ?? 0 })} hint="Např. 3 s. Otázka i odpovědi jsou viditelné, ale tlačítka se odemknou až po uplynutí této doby. 0 = vypnuto." />
           <NumberField label="Limit na jednu otázku" nullable value={q.settings.question_limit_s} min={1} onChange={(v) => setS({ question_limit_s: v })} hint="Vypršení = chyba a penalizace" />
           <NumberField label="Délka zpětné vazby" suffix="ms" value={q.settings.feedback_ms} max={10000} onChange={(v) => setS({ feedback_ms: v ?? 0 })} hint="Čas běží i během zpětné vazby" />
           {q.mode === 'time_challenge' && <div className="field">

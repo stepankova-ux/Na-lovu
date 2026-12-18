@@ -71,7 +71,9 @@ export function PlayPage() {
       capped={q?.capped}
       questionRemainingMs={g.questionRemainingMs}
       onAnswer={g.answer}
-      locked={g.sending || s.phase !== 'question'}
+      readingMs={g.readingMs}
+      maxQuestions={s.max_questions}
+      locked={g.sending || g.readingMs > 0 || s.phase !== 'question'}
       banner={banner}
       muted={muted}
       onToggleMute={() => { setMuted(!muted); setMutedState(!muted); }}

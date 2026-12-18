@@ -2,8 +2,8 @@ import type { GameMode, QuizConfig, Settings } from '../../types';
 
 export function defaultSettings(mode: GameMode): Settings {
   return mode === 'survive'
-    ? { initial_time_s: 30, bonus_s: 5, penalty_s: 3, cap_s: null, real_limit_s: 300, question_limit_s: null, feedback_ms: 1000, target_correct: 10 }
-    : { initial_time_s: 60, bonus_s: 0, penalty_s: 3, cap_s: null, real_limit_s: 300, question_limit_s: null, feedback_ms: 1000, target_correct: null };
+    ? { initial_time_s: 30, bonus_s: 5, penalty_s: 3, cap_s: null, real_limit_s: 300, question_limit_s: null, feedback_ms: 1000, target_correct: 10, max_questions: null, min_read_s: 0 }
+    : { initial_time_s: 60, bonus_s: 0, penalty_s: 3, cap_s: null, real_limit_s: 300, question_limit_s: null, feedback_ms: 1000, target_correct: null, max_questions: null, min_read_s: 0 };
 }
 
 export function emptyQuiz(): QuizConfig {

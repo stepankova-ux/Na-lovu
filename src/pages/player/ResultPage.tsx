@@ -57,7 +57,7 @@ export function ResultPage() {
             ? <>{r.is_personal_best ? 'Toto je váš nejlepší pokus! ' : ''}✓ {r.personal_best.correct} · ✗ {r.personal_best.wrong}{r.mode === 'survive' ? ` · ${formatDuration(r.personal_best.real_time_ms)}` : ''}</>
             : 'zatím žádný započítaný pokus'}</dd>
           {r.attempts_allowed !== null && <><dt>Zbývající pokusy</dt><dd>{r.attempts_remaining}</dd></>}
-          {r.place !== null && <><dt>Umístění</dt><dd>{r.place}.</dd></>}
+          {r.place !== null && <><dt>Umístění (původní žebříček)</dt><dd>{r.place}.</dd></>}
         </dl>
         {r.status === 'interrupted' && <p className="lobby-wait">Pokus byl přerušen ukončením soutěže a nezapočítává se do žebříčku.</p>}
         {r.abandoned && <p className="lobby-wait">Pokus byl opuštěn bez odpovědí a nezapočítává se do žebříčku.</p>}

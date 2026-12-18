@@ -74,7 +74,8 @@ export function useGame(attemptId: string) {
 
   const answer = useCallback((optionId: string) => {
     const s = stateRef.current;
-    if (!s || s.phase !== 'question' || !s.question || pending.current) return;
+    if (!s || s.phase !== 'question' || !s.question || pending.current || inflight.current) return;
+    if (s.question.answer_available_at && msUntil(s.question.answer_available_at) > 0) return;
     pending.current = { aqId: s.question.aq_id, optionId, key: crypto.randomUUID() };
     setSelected(optionId);
     void sendPending();
@@ -149,5 +150,6 @@ export function useGame(attemptId: string) {
     if (state.question?.question_deadline_at) questionRemainingMs = msUntil(state.question.question_deadline_at);
   }
 
-  return { state, error, offline, selected, answer, reload: load, remainingMs, countdown, questionRemainingMs, sending: Boolean(pending.current) };
+  const readingMs = state?.phase === 'question' && state.question?.answer_available_at ? Math.max(0, msUntil(state.question.answer_available_at)) : 0;
+  return { state, error, offline, selected, answer, reload: load, remainingMs, countdown, questionRemainingMs, readingMs, sending: Boolean(pending.current) };
 }

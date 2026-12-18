@@ -235,6 +235,7 @@ export function CompetitionDetail() {
               {quizzes.data?.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}
             </select>
           </Field>
+          {draft && f.quiz_id && <p><Link className="btn btn-small" to={`/ucitel/kvizy/${f.quiz_id}`}>Upravit nastavení a otázky kvízu</Link></p>}
           <Field label="Start">
             <select disabled={!draft} value={f.start_mode ?? 'self'} onChange={(e) => upd({ start_mode: e.target.value as Competition['start_mode'] })}>
               <option value="self">Samostatný – každý začne, kdy chce</option>

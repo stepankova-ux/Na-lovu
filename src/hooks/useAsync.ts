@@ -6,17 +6,20 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const version = useRef(0);
   const fnRef = useRef(fn);
   fnRef.current = fn;
   const reload = useCallback(async () => {
+    const request = ++version.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await fnRef.current());
+      const result = await fnRef.current();
+      if (request === version.current) setData(result);
     } catch (e) {
-      setError(errorMessage(e));
+      if (request === version.current) setError(errorMessage(e));
     } finally {
-      setLoading(false);
+      if (request === version.current) setLoading(false);
     }
   }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps

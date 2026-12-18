@@ -59,6 +59,7 @@ export const END_REASON_LABEL: Record<EndReason, string> = {
   time_up: 'Vypršel čas',
   real_limit: 'Vypršel limit skutečné délky hry',
   exhausted: 'Došly otázky',
+  question_cap: 'Dosažen maximální počet otázek',
   target_reached: 'Cíl splněn',
   teacher_ended: 'Soutěž ukončil učitel',
 };
@@ -85,6 +86,8 @@ export function rulesText(mode: GameMode, s: Settings, onExhaust: 'end' | 'cycle
   if (s.bonus_s > 0) out.push(`Za správnou odpověď získáte +${s.bonus_s} s.`);
   if (s.penalty_s > 0) out.push(`Za chybnou odpověď ztratíte ${s.penalty_s} s.`);
   if (s.cap_s) out.push(`Zbývající čas nemůže přesáhnout ${s.cap_s} s.`);
+  if (s.max_questions) out.push(`Kolo obsahuje nejvýše ${s.max_questions} otázek.`);
+  if (s.min_read_s) out.push(`Odpovědět lze nejdříve po ${s.min_read_s} s od zobrazení otázky. Čas mezitím běží.`);
   if (s.question_limit_s) out.push(`Na každou otázku máte nejvýše ${s.question_limit_s} s; nezodpovězená otázka se počítá jako chyba.`);
   if (s.real_limit_s) out.push(`Hra trvá nejvýše ${Math.round(s.real_limit_s / 60 * 10) / 10} min skutečného času.`);
   out.push(onExhaust === 'cycle' ? 'Po vyčerpání otázek následuje další promíchané kolo.' : 'Hra skončí také po vyčerpání všech otázek.');

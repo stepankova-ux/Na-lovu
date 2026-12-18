@@ -25,6 +25,8 @@ export interface GameScreenProps {
   questionRemainingMs?: number | null;
   onAnswer?: (optionId: string) => void;
   locked?: boolean;
+  readingMs?: number;
+  maxQuestions?: number | null;
   banner?: string | null;
   muted?: boolean;
   onToggleMute?: () => void;
@@ -117,8 +119,10 @@ export function GameScreen(p: GameScreenProps) {
             {p.questionRemainingMs !== null && p.questionRemainingMs !== undefined && Number.isFinite(p.questionRemainingMs) && p.phase === 'question' && (
               <div className="game-qtimer">Na otázku zbývá {Math.max(0, Math.ceil(p.questionRemainingMs / 1000))} s</div>
             )}
+            {p.maxQuestions != null && <p className="game-qtimer">Otázka {p.question.seq} / {p.maxQuestions}</p>}
             <h1 id="q-text" className="game-qtext">{p.question.text}</h1>
             {p.question.image_path && <img className="game-qimg" src={mediaUrl(p.question.image_path) ?? ''} alt="Obrázek k otázce" />}
+            {!!p.readingMs && p.phase === 'question' && <p className="game-reading" role="status">Nejprve si přečti otázku. Odpovědi za {Math.ceil(p.readingMs / 1000)} s.</p>}
             <div className="game-options">
               {p.question.options.map((o, i) => {
                 const isSel = p.selectedId === o.id;

@@ -20,7 +20,8 @@ export function LeaderboardTable({ lb, big, highlightMe = true, onRowClick }: {
             <th scope="col" className="num">Chybně</th>
             {lb.mode === 'survive'
               ? <th scope="col" className="num">Skutečný čas</th>
-              : <th scope="col" className="num" title="Informativní: správně / vyhodnocené odpovědi">Úspěšnost</th>}
+              : null}
+            <th scope="col" className="num" title="Správně / vyhodnocené odpovědi">Úspěšnost</th>
           </tr>
         </thead>
         <tbody>
@@ -33,7 +34,8 @@ export function LeaderboardTable({ lb, big, highlightMe = true, onRowClick }: {
               <td className="num">{r.wrong}</td>
               {lb.mode === 'survive'
                 ? <td className="num">{times[i]}</td>
-                : <td className="num muted">{formatPercent(r.accuracy)}</td>}
+                : null}
+              <td className="num">{formatPercent(r.accuracy)}</td>
             </tr>
           ))}
         </tbody>

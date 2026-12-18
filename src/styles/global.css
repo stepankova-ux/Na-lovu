@@ -365,3 +365,12 @@ input:disabled, select:disabled { background: #eef1f6; color: var(--c-muted); }
 .reward-result strong { font-size: 1.4rem; }
 .reward-won { background: #f2b705; color: #142140; }
 @media (max-width: 800px) { .projection-layout { grid-template-columns: 1fr; } }
+
+.game-reading { text-align: center; padding: 8px; border: 1px solid currentColor; border-radius: 8px; font-weight: 600; }
+.game-question:has(.game-reading) .game-opt:disabled { opacity: 0.88; cursor: not-allowed; }
+.stats-options { display:grid; gap:5px; min-width:230px; }
+.stats-option { display:grid; grid-template-columns: minmax(0,1fr) auto; gap:8px; align-items:center; }
+.stats-option-track { height:5px; border-radius:6px; background:var(--border, #b6c1cc); overflow:hidden; }
+.stats-option-fill { height:100%; background:#697e9d; }
+.stats-option.correct .stats-option-fill { background:#21844d; }
+.stats-error { font-weight:700; color:#b45309; }

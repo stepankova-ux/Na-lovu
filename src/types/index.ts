@@ -15,6 +15,8 @@ export interface Settings {
   question_limit_s: number | null;
   feedback_ms: number;
   target_correct: number | null;
+  max_questions?: number | null;
+  min_read_s?: number;
   reward_correct?: number | null;
   reward_success_text?: string;
   reward_failure_text?: string;
@@ -144,6 +146,7 @@ export interface PlayerQuestion {
   image_path: string | null;
   options: PlayerOption[];
   shown_at: string;
+  answer_available_at?: string;
   question_deadline_at: string | null;
   status: 'pending' | 'correct' | 'wrong' | 'timeout' | 'unanswered';
   feedback_until: string | null;
@@ -155,7 +158,7 @@ export interface PlayerQuestion {
   explanation?: string | null;
 }
 
-export type EndReason = 'time_up' | 'real_limit' | 'exhausted' | 'target_reached' | 'teacher_ended';
+export type EndReason = 'time_up' | 'real_limit' | 'exhausted' | 'target_reached' | 'teacher_ended' | 'question_cap';
 
 export interface AttemptState {
   attempt_id: string;
@@ -176,6 +179,7 @@ export interface AttemptState {
   penalty_ms: number;
   mode: GameMode;
   target_correct: number | null;
+  max_questions?: number | null;
   feedback_ms: number;
   end_reason: EndReason | null;
   success: boolean | null;

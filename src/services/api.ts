@@ -40,6 +40,7 @@ export const api = {
   submitAnswer: (attempt: string, aq: string, option: string, key: string) =>
     call<AttemptState>('submit_answer', { p_attempt: attempt, p_aq: aq, p_option: option, p_key: key }),
   finalizeAttempt: (id: string) => call<AttemptState>('finalize_attempt', { p_attempt: id }),
+  accuracyLeaderboard: (id: string) => call<Leaderboard>('accuracy_leaderboard', { p_competition: id }),
   leaderboard: (id: string) => call<Leaderboard>('leaderboard', { p_competition: id }),
   attemptResult: (id: string) => call<AttemptResult>('attempt_result', { p_attempt: id }),
   myAttempts: (id: string) => call<unknown[]>('my_attempts', { p_competition: id }),
@@ -67,6 +68,8 @@ export const api = {
   renamePlayer: (player: string, nickname: string) => call<void>('rename_player', { p_player: player, p_nickname: nickname }),
   competitionStats: (id: string) => call<Record<string, number | string | null>>('competition_stats', { p_competition: id }),
   questionStats: (id: string) => call<QuestionStat[]>('question_stats', { p_competition: id }),
+  questionStatsFiltered: (id: string, player: string | null) => fetchAll<QuestionStat>((from, to) => supabase.rpc('question_stats_filtered', { p_competition: id, p_player: player }).range(from, to)),
+  createReviewCompetition: (id: string, questions: string[], player: string | null) => call<{ competition_id: string; quiz_id: string; question_count: number; skipped: number }>('create_review_competition', { p_competition: id, p_questions: questions, p_player: player }),
   categoryStats: (id: string) => call<CategoryStat[]>('category_stats', { p_competition: id }),
   importQuestions: (rows: unknown[], mode: string, options: Record<string, unknown>) =>
     call<{ ok: boolean; errors?: { row: number; message: string }[]; inserted?: number; updated?: number; deleted?: number; created_categories?: number }>(

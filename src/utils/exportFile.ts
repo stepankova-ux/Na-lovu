@@ -1,6 +1,7 @@
 import { escapeCell, toCsv } from './csv';
 
 export type Cell = string | number | null | undefined;
+export interface ExportSheet { name: string; header: string[]; rows: Cell[][]; widths?: number[]; filter?: boolean }
 
 export function download(filename: string, data: BlobPart, type: string) {
   const blob = new Blob([data], { type });
@@ -19,7 +20,7 @@ export function downloadCsv(filename: string, header: string[], rows: Cell[][], 
 }
 
 /** XLSX: hodnoty se zapisují jako text (nikoli vzorce), navíc s reverzibilním escapováním. */
-export async function buildXlsx(sheets: { name: string; header: string[]; rows: Cell[][] }[]): Promise<ArrayBuffer> {
+export async function buildXlsx(sheets: ExportSheet[]): Promise<ArrayBuffer> {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Na lovu';
@@ -28,14 +29,20 @@ export async function buildXlsx(sheets: { name: string; header: string[]; rows: 
     ws.addRow(s.header);
     ws.getRow(1).font = { bold: true };
     for (const r of s.rows) ws.addRow(r.map((v) => (typeof v === 'number' ? v : escapeCell(v))));
-    ws.columns.forEach((c) => { c.width = 18; });
+    ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 18; });
+    if (s.filter && s.header.length) {
+      ws.views = [{ state: 'frozen', ySplit: 1 }];
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, ws.rowCount), column: s.header.length } };
+      ws.getRow(1).height = 30;
+      ws.getRow(1).alignment = { wrapText: true, vertical: 'middle' };
+    }
     // textový formát, aby se zachovalo např. ID „001“
     ws.eachRow((row) => row.eachCell((cell) => { if (typeof cell.value === 'string') cell.numFmt = '@'; }));
   }
   return (await wb.xlsx.writeBuffer()) as ArrayBuffer;
 }
 
-export async function downloadXlsx(filename: string, sheets: { name: string; header: string[]; rows: Cell[][] }[]) {
+export async function downloadXlsx(filename: string, sheets: ExportSheet[]) {
   const buf = await buildXlsx(sheets);
   download(filename, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '../../services/api';
+import { useLeaderboard, RankingSelect, RankingHint } from './useLeaderboard';
 import { supabase } from '../../services/supabase';
 import { useAsync, useInterval } from '../../hooks/useAsync';
 import { LeaderboardTable } from './LeaderboardTable';
@@ -12,7 +12,7 @@ import { joinUrl } from '../../utils/config';
 export function ProjectionPage() {
   const { competitionId = '' } = useParams();
   const [limit, setLimit] = useState(10);
-  const lb = useAsync(() => api.leaderboard(competitionId), [competitionId]);
+  const lb = useLeaderboard(competitionId);
   const comp = useAsync(async () => {
     const { data, error } = await supabase.from('competitions').select('pin, join_token, require_access_code').eq('id', competitionId).single();
     if (error) throw error;
@@ -23,12 +23,14 @@ export function ProjectionPage() {
     <div className="row between wrap">
       <h1>🏆 Nejlepší lovci{lb.data?.competition_name ? ` – ${lb.data.competition_name}` : ''}</h1>
       <div className="row gap-s no-print wrap">
+        <RankingSelect ranking={lb.ranking} onChange={lb.setRanking} survive={lb.data?.mode === 'survive'} />
         <label>Počet hráčů <select value={limit} onChange={e => setLimit(Number(e.target.value))}>{[5,10,15,20,0].map(n => <option key={n} value={n}>{n || 'Všichni'}</option>)}</select></label>
         <button className="btn" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => {}); }}>Celá obrazovka / zpět</button>
         <Link className="btn" to={`/ucitel/souteze/${competitionId}`}>Zavřít</Link>
       </div>
     </div>
     {lb.data && <p className="muted">{lb.data.class_label} · {MODE_LABEL[lb.data.mode]} · aktualizace každých 5 s</p>}
+    <RankingHint ranking={lb.ranking} />
     {lb.error && <p role="alert">Aktualizace se nezdařila: {lb.error}</p>}
     <div className="projection-layout">
       <div>{!lb.data ? <Spinner /> : <LeaderboardTable lb={{...lb.data, rows: limit ? lb.data.rows?.filter(r => r.place <= limit) : lb.data.rows}} big highlightMe={false} />}</div>
