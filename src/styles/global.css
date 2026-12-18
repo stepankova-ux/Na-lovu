@@ -374,3 +374,10 @@ input:disabled, select:disabled { background: #eef1f6; color: var(--c-muted); }
 .stats-option-fill { height:100%; background:#697e9d; }
 .stats-option.correct .stats-option-fill { background:#21844d; }
 .stats-error { font-weight:700; color:#b45309; }
+/* Čitelnost nabídek při promítání */
+.projection select,
+.projection select option {
+  color: #14213d;
+  background-color: #ffffff;
+  color-scheme: light;
+}
