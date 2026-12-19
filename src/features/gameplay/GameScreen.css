@@ -1,0 +1,19 @@
+/* Odpočet má stále stejnou výšku: odemknutí nesmí posunout odpovědi. */
+.game-read-status {
+  box-sizing: border-box;
+  flex: none;
+  height: 2.75em;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.game-question.is-reading .game-opt:disabled {
+  opacity: 0.88;
+  cursor: not-allowed;
+}

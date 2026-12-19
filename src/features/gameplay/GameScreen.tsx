@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import './GameScreen.css';
 import type { GameMode, PlayerOption } from '../../types';
 import { formatClock, formatSeconds } from '../../utils/format';
 import { mediaUrl } from '../../utils/config';
@@ -39,6 +40,7 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 export function GameScreen(p: GameScreenProps) {
   const t = p.theme;
   const animate = t.animations && !p.reduceMotion;
+  const reading = p.phase === 'question' && (p.readingMs ?? 0) > 0;
   const low = p.remainingMs <= 10_000 && p.phase !== 'countdown';
 
   useEffect(() => {
@@ -115,14 +117,18 @@ export function GameScreen(p: GameScreenProps) {
         )}
 
         {(p.phase === 'question' || p.phase === 'feedback') && p.question && (
-          <section className="game-question" aria-labelledby="q-text">
+          <section className={`game-question${reading ? ' is-reading' : ''}`} aria-labelledby="q-text">
             {p.questionRemainingMs !== null && p.questionRemainingMs !== undefined && Number.isFinite(p.questionRemainingMs) && p.phase === 'question' && (
               <div className="game-qtimer">Na otázku zbývá {Math.max(0, Math.ceil(p.questionRemainingMs / 1000))} s</div>
             )}
             {p.maxQuestions != null && <p className="game-qtimer">Otázka {p.question.seq} / {p.maxQuestions}</p>}
             <h1 id="q-text" className="game-qtext">{p.question.text}</h1>
             {p.question.image_path && <img className="game-qimg" src={mediaUrl(p.question.image_path) ?? ''} alt="Obrázek k otázce" />}
-            {!!p.readingMs && p.phase === 'question' && <p className="game-reading" role="status">Nejprve si přečti otázku. Odpovědi za {Math.ceil(p.readingMs / 1000)} s.</p>}
+            {p.readingMs !== undefined && (
+              <p className="game-read-status" role="status">
+                {reading ? `Odpovědi za ${Math.ceil((p.readingMs ?? 0) / 1000)} s` : p.phase === 'feedback' ? 'Vyhodnoceno.' : 'Můžeš odpovědět.'}
+              </p>
+            )}
             <div className="game-options">
               {p.question.options.map((o, i) => {
                 const isSel = p.selectedId === o.id;

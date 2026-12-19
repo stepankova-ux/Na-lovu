@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, errorMessage } from '../../services/api';
 import { supabase } from '../../services/supabase';
 import { useAsync, useInterval } from '../../hooks/useAsync';
+import { useTestQuizBack } from '../../hooks/useTestQuizBack';
 import { Spinner, ErrorBox } from '../../components/ui';
 import { formatDateTime, formatDuration, MODE_LABEL, rulesText } from '../../utils/format';
 import { mediaUrl } from '../../utils/config';
@@ -22,6 +23,7 @@ export function PlayerHome() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const d = info.data;
+  const testQuizBack = useTestQuizBack(competitionId, d?.is_test);
 
   // čekárna: dotazování + okamžité upozornění přes Realtime broadcast
   const waiting = d?.status === 'waiting' || d?.status === 'published';
@@ -115,6 +117,7 @@ export function PlayerHome() {
           <p className="lobby-wait">Soutěž je ukončená.</p>
         )}
 
+        {testQuizBack && <Link className="game-start secondary" to={testQuizBack}>Zpět na nastavení kvízu</Link>}
         <div className="intro-links">
           {d.visibility !== 'teacher_only' && <Link to={`/hra/${competitionId}/score`}>Výsledková tabulka</Link>}
           <Link to="/pin">Jiná soutěž</Link>

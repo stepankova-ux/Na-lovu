@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../services/supabase';
 import { api, errorMessage } from '../../services/api';
 import { useAsync, useInterval } from '../../hooks/useAsync';
+import { useTestQuizBack } from '../../hooks/useTestQuizBack';
 import { Spinner, ErrorBox } from '../../components/ui';
 import { END_REASON_LABEL, formatDuration, formatPercent, formatSeconds, MODE_LABEL } from '../../utils/format';
 import { mediaUrl } from '../../utils/config';
@@ -13,6 +14,7 @@ export function ResultPage() {
   const nav = useNavigate();
   const res = useAsync(() => api.attemptResult(attemptId), [attemptId]);
   const info = useAsync(() => api.competitionInfo(competitionId), [competitionId]);
+  const testQuizBack = useTestQuizBack(competitionId, info.data?.is_test);
   const [showReview, setShowReview] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export function ResultPage() {
             } catch (e) { setErr(errorMessage(e)); setSwitching(false); }
           }}>{switching ? 'Přepínám…' : 'Další hráč'}</button>}
           {r.leaderboard_visible && <Link className="game-start secondary" to={`/hra/${competitionId}/score`}>SCORE</Link>}
-          <Link className="game-start secondary" to={`/hra/${competitionId}`}>Zpět na soutěž</Link>
+          <Link className="game-start secondary" to={testQuizBack ?? `/hra/${competitionId}`}>{testQuizBack ? 'Zpět na nastavení kvízu' : 'Zpět na soutěž'}</Link>
         </div>
 
         {r.review && (

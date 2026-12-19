@@ -71,7 +71,7 @@ export function PlayPage() {
       capped={q?.capped}
       questionRemainingMs={g.questionRemainingMs}
       onAnswer={g.answer}
-      readingMs={g.readingMs}
+      readingMs={q?.answer_available_at && Date.parse(q.answer_available_at) > Date.parse(q.shown_at) ? g.readingMs : undefined}
       maxQuestions={s.max_questions}
       locked={g.sending || g.readingMs > 0 || s.phase !== 'question'}
       banner={banner}

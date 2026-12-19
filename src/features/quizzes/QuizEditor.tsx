@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAsync } from '../../hooks/useAsync';
 import type { DrawMode, GameMode, PoolPreview, QuizConfig } from '../../types';
@@ -16,12 +16,13 @@ type Tab = 'basic' | 'questions' | 'timer' | 'theme';
 export function QuizEditor() {
   const { quizId } = useParams();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const isNew = !quizId || quizId === 'novy';
   const tax = useTaxonomy();
   const questions = useAsync(loadQuestions, []);
   const loaded = useAsync(async () => (isNew ? emptyQuiz() : await api.quizConfig(quizId!)), [quizId]);
   const [q, setQ] = useState<QuizConfig | null>(null);
-  const [tab, setTab] = useState<Tab>('basic');
+  const [tab, setTab] = useState<Tab>(() => searchParams.get('tab') === 'timer' ? 'timer' : 'basic');
   const [preview, setPreview] = useState<PoolPreview | null>(null);
   const [basePool, setBasePool] = useState<Set<string>>(new Set());
   const [manualSearch, setManualSearch] = useState('');
